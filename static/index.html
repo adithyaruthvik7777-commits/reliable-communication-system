@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SignalForge — Reliable Communication System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body>
+  <div class="noise-layer" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <a class="brand" href="#home">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">SignalForge</span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <button type="button" class="nav-link is-active" data-panel="home">Overview</button>
+      <button type="button" class="nav-link" data-panel="text">Text Lab</button>
+      <button type="button" class="nav-link" data-panel="image">Image Lab</button>
+      <button type="button" class="nav-link" data-panel="video">Video Lab</button>
+      <button type="button" class="nav-link" data-panel="ber">BER Curves</button>
+      <button type="button" class="nav-link" data-panel="compression">Compression</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="panel-home" class="panel is-active">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Digital communication simulator</p>
+          <h1 class="hero-brand">SignalForge</h1>
+          <p class="hero-lead">
+            Transmit text, images, and video through source coding, channel coding,
+            and a noisy BSC — then measure BER, accuracy, and compression.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-goto="text">Open Text Lab</button>
+            <button type="button" class="btn btn-ghost" data-goto="ber">View BER Curves</button>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <svg class="wave" viewBox="0 0 640 320" fill="none">
+            <path class="wave-path" d="M0 160 C 80 40, 160 280, 240 160 S 400 40, 480 160 S 600 280, 640 160" />
+            <path class="wave-path wave-path-2" d="M0 180 C 80 100, 160 260, 240 180 S 400 100, 480 180 S 600 260, 640 180" />
+            <circle class="wave-dot" cx="240" cy="160" r="6" />
+            <circle class="wave-dot" cx="480" cy="160" r="6" />
+          </svg>
+        </div>
+      </div>
+
+      <div class="pipeline-section">
+        <h2>Transmission pipeline</h2>
+        <p class="section-lead">Every lab runs the same end-to-end chain used in the Python project.</p>
+        <ol class="pipeline">
+          <li><span>01</span>Source</li>
+          <li><span>02</span>Source coding</li>
+          <li><span>03</span>Channel coding</li>
+          <li><span>04</span>BSC noise</li>
+          <li><span>05</span>Decode</li>
+          <li><span>06</span>Metrics</li>
+        </ol>
+      </div>
+
+      <div class="feature-grid">
+        <article>
+          <h3>Source coding</h3>
+          <p>Huffman, LZW, or raw ASCII bits — compare compression before the channel.</p>
+        </article>
+        <article>
+          <h3>Channel coding</h3>
+          <p>Uncoded, Hamming(7,4) single-error correction, or n-repetition majority vote.</p>
+        </article>
+        <article>
+          <h3>BSC channel</h3>
+          <p>Flip each bit independently with probability p and watch reconstruction degrade.</p>
+        </article>
+        <article>
+          <h3>Media labs</h3>
+          <p>Run the pipeline on typed messages, grayscale images, and short video frames.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- TEXT -->
+    <section id="panel-text" class="panel">
+      <header class="panel-head">
+        <h2>Text transmission lab</h2>
+        <p>Encode a message, send it through a BSC, and recover it with selectable codecs.</p>
+      </header>
+      <div class="lab-layout">
+        <form id="text-form" class="controls">
+          <label>
+            Message
+            <textarea name="text" rows="4" required>Hello Communication System</textarea>
+          </label>
+          <div class="control-row">
+            <label>
+              Source coding
+              <select name="source_coding">
+                <option value="huffman">Huffman</option>
+                <option value="lzw">LZW</option>
+                <option value="none">None (ASCII bits)</option>
+              </select>
+            </label>
+            <label>
+              Channel coding
+              <select name="channel_coding">
+                <option value="hamming">Hamming (7,4)</option>
+                <option value="repetition">Repetition</option>
+                <option value="none">Uncoded</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            Noise probability p
+            <div class="slider-row">
+              <input type="range" name="noise_p" min="0" max="0.4" step="0.01" value="0.1" />
+              <output data-for="noise_p">0.10</output>
+            </div>
+          </label>
+          <label>
+            Repetition factor n
+            <div class="slider-row">
+              <input type="range" name="repetition_n" min="3" max="9" step="2" value="3" />
+              <output data-for="repetition_n">3</output>
+            </div>
+          </label>
+          <label>
+            RNG seed
+            <input type="number" name="seed" value="42" />
+          </label>
+          <button type="submit" class="btn btn-primary">Run simulation</button>
+        </form>
+        <div class="results" id="text-results">
+          <p class="placeholder">Results appear here after you run a simulation.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMAGE -->
+    <section id="panel-image" class="panel">
+      <header class="panel-head">
+        <h2>Image transmission lab</h2>
+        <p>Grayscale an image, compress and protect the bits, then reconstruct after BSC noise.</p>
+      </header>
+      <div class="lab-layout">
+        <form id="image-form" class="controls">
+          <label>
+            Image file
+            <input type="file" name="file" accept="image/*" />
+          </label>
+          <label class="check">
+            <input type="checkbox" name="use_sample" checked />
+            Use sample <code>input_image.jpg</code>
+          </label>
+          <div class="control-row">
+            <label>
+              Source coding
+              <select name="source_coding">
+                <option value="huffman">Huffman</option>
+                <option value="lzw">LZW</option>
+                <option value="none">None</option>
+              </select>
+            </label>
+            <label>
+              Channel coding
+              <select name="channel_coding">
+                <option value="hamming">Hamming (7,4)</option>
+                <option value="repetition">Repetition</option>
+                <option value="none">Uncoded</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            Noise probability p
+            <div class="slider-row">
+              <input type="range" name="noise_p" min="0" max="0.4" step="0.01" value="0.1" />
+              <output data-for="noise_p">0.10</output>
+            </div>
+          </label>
+          <label>
+            Max side (px)
+            <div class="slider-row">
+              <input type="range" name="max_side" min="48" max="128" step="8" value="96" />
+              <output data-for="max_side">96</output>
+            </div>
+          </label>
+          <label>
+            Repetition n
+            <div class="slider-row">
+              <input type="range" name="repetition_n" min="3" max="9" step="2" value="3" />
+              <output data-for="repetition_n">3</output>
+            </div>
+          </label>
+          <button type="submit" class="btn btn-primary">Transmit image</button>
+        </form>
+        <div class="results" id="image-results">
+          <p class="placeholder">Original and reconstructed frames will show side by side.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIDEO -->
+    <section id="panel-video" class="panel">
+      <header class="panel-head">
+        <h2>Video frame lab</h2>
+        <p>Extract early frames, shrink them, and run the same reliable-transmission pipeline.</p>
+      </header>
+      <div class="lab-layout">
+        <form id="video-form" class="controls">
+          <label>
+            Video file
+            <input type="file" name="file" accept="video/*" />
+          </label>
+          <label class="check">
+            <input type="checkbox" name="use_sample" checked />
+            Use sample <code>input_video.mp4</code>
+          </label>
+          <div class="control-row">
+            <label>
+              Source coding
+              <select name="source_coding">
+                <option value="huffman">Huffman</option>
+                <option value="lzw">LZW</option>
+                <option value="none">None</option>
+              </select>
+            </label>
+            <label>
+              Channel coding
+              <select name="channel_coding">
+                <option value="hamming">Hamming (7,4)</option>
+                <option value="repetition">Repetition</option>
+                <option value="none">Uncoded</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            Noise probability p
+            <div class="slider-row">
+              <input type="range" name="noise_p" min="0" max="0.4" step="0.01" value="0.1" />
+              <output data-for="noise_p">0.10</output>
+            </div>
+          </label>
+          <div class="control-row">
+            <label>
+              Frames
+              <div class="slider-row">
+                <input type="range" name="num_frames" min="1" max="4" step="1" value="2" />
+                <output data-for="num_frames">2</output>
+              </div>
+            </label>
+            <label>
+              Frame size
+              <div class="slider-row">
+                <input type="range" name="frame_size" min="32" max="80" step="8" value="64" />
+                <output data-for="frame_size">64</output>
+              </div>
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary">Transmit frames</button>
+        </form>
+        <div class="results" id="video-results">
+          <p class="placeholder">Processed frames appear here. Large videos may take a few seconds.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BER -->
+    <section id="panel-ber" class="panel">
+      <header class="panel-head">
+        <h2>BER vs noise</h2>
+        <p>Compare uncoded, Hamming, and repetition protection across noise levels.</p>
+      </header>
+      <div class="lab-layout">
+        <form id="ber-form" class="controls">
+          <label>
+            Message
+            <textarea name="text" rows="3">Hello Communication System</textarea>
+          </label>
+          <label>
+            Source coding
+            <select name="source_coding">
+              <option value="huffman">Huffman</option>
+              <option value="lzw">LZW</option>
+              <option value="none">None</option>
+            </select>
+          </label>
+          <label>
+            Repetition n
+            <div class="slider-row">
+              <input type="range" name="repetition_n" min="3" max="9" step="2" value="3" />
+              <output data-for="repetition_n">3</output>
+            </div>
+          </label>
+          <button type="submit" class="btn btn-primary">Plot BER curves</button>
+        </form>
+        <div class="results chart-wrap">
+          <canvas id="ber-chart" height="220"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPRESSION -->
+    <section id="panel-compression" class="panel">
+      <header class="panel-head">
+        <h2>Compression comparison</h2>
+        <p>Measure Huffman and LZW against raw ASCII for the same message.</p>
+      </header>
+      <div class="lab-layout">
+        <form id="compression-form" class="controls">
+          <label>
+            Message
+            <textarea name="text" rows="4">Hello Communication System — compress this payload with Huffman and LZW.</textarea>
+          </label>
+          <button type="submit" class="btn btn-primary">Compare codecs</button>
+        </form>
+        <div class="results">
+          <canvas id="compression-chart" height="220"></canvas>
+          <div id="compression-table"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Reliable Communication System · Huffman · LZW · Hamming(7,4) · Repetition · BSC</p>
+  </footer>
+
+  <div id="toast" class="toast" hidden></div>
+</body>
+</html>
