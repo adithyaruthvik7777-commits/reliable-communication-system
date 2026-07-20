@@ -343,11 +343,15 @@ def simulate_video(
     if seed is not None:
         random.seed(seed)
 
-    tmp_path = "_upload_video.tmp"
-    with open(tmp_path, "wb") as f:
-        f.write(video_bytes)
+    import os
+    import tempfile
 
+    fd, tmp_path = tempfile.mkstemp(suffix=".mp4")
+    os.close(fd)
     try:
+        with open(tmp_path, "wb") as f:
+            f.write(video_bytes)
+
         cap = cv2.VideoCapture(tmp_path)
         frames_out = []
         count = 0
@@ -372,8 +376,6 @@ def simulate_video(
             count += 1
         cap.release()
     finally:
-        import os
-
         if os.path.exists(tmp_path):
             os.remove(tmp_path)
 
